@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 library(shiny)
 
 recommender <- new.env()

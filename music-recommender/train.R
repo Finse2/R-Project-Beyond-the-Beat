@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 train_catalog <- function(catalog_path, model_path) {
   catalog_path <- normalizePath(catalog_path, winslash = "/", mustWork = TRUE)
   dir.create(model_path, recursive = TRUE, showWarnings = FALSE)

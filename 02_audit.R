@@ -1,5 +1,6 @@
 # =============================================================================
 # 02_audit.R  -  Stage 3 (part 1): data quality checks
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # Nothing is modified here. This script only MEASURES the problems so that the
 # cleaning decisions in 03_clean.R are based on numbers:

@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 open_catalog <- function(path) {
   if (!file.exists(path)) stop("MusicBrainz database not found: ", path, call. = FALSE)
   DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path, read_only = TRUE)

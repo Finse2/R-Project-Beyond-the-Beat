@@ -1,5 +1,6 @@
 # =============================================================================
 # 01_load.R  -  Stage 2: loading the MusicBrainz dump
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # Source : MusicBrainz PostgreSQL full export (mbdump), dump of 2026-11-14,
 #          schema sequence 31. 213 tables, ~28 GB of text.

@@ -4,6 +4,8 @@ Understanding music through the MusicBrainz database
 
 Technical and Scientific Programming, Deusto · December 2026
 
+**Group 13:** Luka, David, Andrada, Antal
+
 ## Contents
 
 1. [Introduction](#1-introduction)
@@ -20,9 +22,9 @@ Technical and Scientific Programming, Deusto · December 2026
 
 ## 1. Introduction
 
-This document is the technical report for my Technical and Scientific Programming project at Deusto. It describes the dataset I chose and why, and then goes through each stage of the work in the order I did it: loading, cleaning, integration, transformation, exploration and the web application. For each stage it explains which functions and parameters I used and why, what problems turned up in the data and how I handled them, and what each graph shows. Section 10 explains how to rebuild everything from the raw data.
+This document is the technical report for our Technical and Scientific Programming project at Deusto. It describes the dataset we chose and why, and then goes through each stage of the work in the order we did it: loading, cleaning, integration, transformation, exploration and the web application. For each stage it explains which functions and parameters we used and why, what problems turned up in the data and how we handled them, and what each graph shows. Section 10 explains how to rebuild everything from the raw data.
 
-The sections follow the data process, and each one names the R script it describes. Section 2 presents the dataset, sections 3 to 6 cover the pipeline scripts `01_load.R` to `05_explore.R`, and section 7 describes the web app with screenshots. Sections 8 and 9 cover two things I added beyond the brief: a music recommender and a Docker setup to put the app online. The last two sections explain how to reproduce the project and sum up the conclusions and limitations.
+The sections follow the data process, and each one names the R script it describes. Section 2 presents the dataset, sections 3 to 6 cover the pipeline scripts `01_load.R` to `05_explore.R`, and section 7 describes the web app with screenshots. Sections 8 and 9 cover two things we added beyond the brief: a music recommender and a Docker setup to put the app online. The last two sections explain how to reproduce the project and sum up the conclusions and limitations.
 
 The project starts from the full MusicBrainz database, about 28 GB of raw text, and ends with ten findings about recorded music and a Shiny app to explore them. The questions fall into four groups:
 
@@ -49,7 +51,7 @@ Each script reads what the previous one wrote. The app only needs the small summ
 
 The data is the full MusicBrainz database export (mbdump) of 14 November 2026, schema sequence 31: 213 tables and about 28 GB of tab-separated text. MusicBrainz is an open, community-maintained encyclopedia of music, and its core data is released under the CC0 public-domain licence, so it can be used freely ([musicbrainz.org](https://musicbrainz.org/doc/MusicBrainz_Database)).
 
-I load 48 of the 213 tables (about 20 GB), grouped into eight themes:
+We load 48 of the 213 tables (about 20 GB), grouped into eight themes:
 
 | Theme | What it holds | Main tables |
 | --- | --- | --- |
@@ -68,15 +70,15 @@ The raw dump is never modified. It stays outside the project folder (`C:/Users/U
 
 ### 2.1 Why this dataset
 
-The brief asks for a dataset from a well-known repository such as Kaggle or WHO. MusicBrainz fills that role for music: it is the reference open music database, run by the non-profit MetaBrainz Foundation, and its identifiers are used by Wikipedia, Wikidata, the BBC and many music players. I downloaded it from the official export rather than from a second-hand copy. Most music datasets on Kaggle are small extracts of sources like this one, often undated and with no record of how they were cut. The core data is also CC0, so there is no licence problem with analysing it or showing it in a public app.
+The brief asks for a dataset from a well-known repository such as Kaggle or WHO. MusicBrainz fills that role for music: it is the reference open music database, run by the non-profit MetaBrainz Foundation, and its identifiers are used by Wikipedia, Wikidata, the BBC and many music players. We downloaded it from the official export rather than from a second-hand copy. Most music datasets on Kaggle are small extracts of sources like this one, often undated and with no record of how they were cut. The core data is also CC0, so there is no licence problem with analysing it or showing it in a public app.
 
-The main reason, though, is that it is rich enough to ask real questions. One source covers artists, genres, albums, songs, band members, instruments, labels and lyrics languages over almost 150 years and every country, so I could look at music over time, across the world and by artist. It also has the kind of problems a pre-cleaned teaching dataset doesn't. Volunteers write it, so 80% of artists have no begin year, and there are placeholder artists, impossible dates and extreme outliers, which gave the cleaning stage real work to do. The data is spread across many related tables, so integration (joining 48 tables by their keys) is a necessary step rather than an optional one. Finally, at 28 GB it doesn't fit in memory, which led to the DuckDB and dbplyr approach described in section 3.
+The main reason, though, is that it is rich enough to ask real questions. One source covers artists, genres, albums, songs, band members, instruments, labels and lyrics languages over almost 150 years and every country, so we could look at music over time, across the world and by artist. It also has the kind of problems a pre-cleaned teaching dataset doesn't. Volunteers write it, so 80% of artists have no begin year, and there are placeholder artists, impossible dates and extreme outliers, which gave the cleaning stage real work to do. The data is spread across many related tables, so integration (joining 48 tables by their keys) is a necessary step rather than an optional one. Finally, at 28 GB it doesn't fit in memory, which led to the DuckDB and dbplyr approach described in section 3.
 
 ## 3. Data loading (`01_load.R`)
 
 The 48 tables are loaded into a single DuckDB database file, `data/musicbrainz.duckdb` (11.4 GB), instead of R data frames. The song tables alone are 4.7 GB (`recording`) and 8 GB (`track`), more than a laptop can hold in RAM. DuckDB runs inside R, reads the text files directly and stores them compressed on disk. Every table is then used with ordinary dplyr verbs through dbplyr, and only small results are brought into memory with `collect()`.
 
-Before writing the loader I opened the raw files to check their format. They have no extension and no header row, are tab-separated UTF-8, write missing values as `\N` (PostgreSQL COPY format), keep empty text as an empty field, use no quoting and write booleans as `t`/`f`.
+Before writing the loader we opened the raw files to check their format. They have no extension and no header row, are tab-separated UTF-8, write missing values as `\N` (PostgreSQL COPY format), keep empty text as an empty field, use no quoting and write booleans as `t`/`f`.
 
 The script works in six steps:
 
@@ -89,7 +91,7 @@ The script works in six steps:
 
 ## 4. Data quality audit and cleaning (`02_audit.R`, `03_clean.R`)
 
-Structurally the data is clean: I found no duplicate identifiers and no broken references. It is, however, very incomplete. 80% of artists have no begin year, 58% have no gender and 4.1 M songs have no length. For that reason the cleaning mostly labels and flags problems rather than deleting rows.
+Structurally the data is clean: we found no duplicate identifiers and no broken references. It is, however, very incomplete. 80% of artists have no begin year, 58% have no gender and 4.1 M songs have no length. For that reason the cleaning mostly labels and flags problems rather than deleting rows.
 
 ### 4.1 Audit
 
@@ -203,7 +205,7 @@ This fits the move to streaming: artists now put out single tracks far more ofte
 
 ![G2 genre share over time](../output/figures/g2_genre_share_by_year.png)
 
-To see which styles grew or shrank, I plotted each genre's share of tagged albums instead of raw counts, since counts go up for every genre as the catalog grows. Pop fell from 38.9% of tagged albums in the 1960s to 9.2% in the 2020s, and jazz from 21.9% to 4.9%. Electronic went from under 1% to over 30% by the 1990s and has stayed there. Rock peaked at 42.1% in the 1980s and dropped to 14% in the 2020s, while ambient (11.5%), experimental (12.8%) and hip hop (10.1%) grew.
+To see which styles grew or shrank, we plotted each genre's share of tagged albums instead of raw counts, since counts go up for every genre as the catalog grows. Pop fell from 38.9% of tagged albums in the 1960s to 9.2% in the 2020s, and jazz from 21.9% to 4.9%. Electronic went from under 1% to over 30% by the 1990s and has stayed there. Rock peaked at 42.1% in the 1980s and dropped to 14% in the 2020s, while ambient (11.5%), experimental (12.8%) and hip hop (10.1%) grew.
 
 No single genre dominates any more the way rock and pop once did. Part of this is probably about who tags the data rather than what people listen to: electronic and experimental scenes release a lot of music independently and are well represented among MusicBrainz editors.
 
@@ -227,7 +229,7 @@ Women are close to parity on orchestral instruments and strongly under-represent
 
 ![G5 song length over time](../output/figures/g5_song_length_by_year.png)
 
-The dataset has the length of tens of millions of songs, and whether songs are getting shorter is a well-known music-industry debate. I used the median with an interquartile band rather than the mean because of the extreme outliers found in the audit (including a 24-day "song"). The median rose from 2.6 minutes in 1964 to a peak of 3.8 minutes in 2012 and then fell to 3.4 minutes in 2025. The correlation between year and median length is +0.89 for 1950–1995 and −0.61 for 1995–2025.
+The dataset has the length of tens of millions of songs, and whether songs are getting shorter is a well-known music-industry debate. We used the median with an interquartile band rather than the mean because of the extreme outliers found in the audit (including a 24-day "song"). The median rose from 2.6 minutes in 1964 to a peak of 3.8 minutes in 2012 and then fell to 3.4 minutes in 2025. The correlation between year and median length is +0.89 for 1950–1995 and −0.61 for 1995–2025.
 
 Songs got longer with the LP and the CD, which removed the time limit of the 78 rpm single. The decline since then coincides with streaming, where a play only counts after 30 seconds and shorter songs mean more plays.
 
@@ -245,13 +247,13 @@ Writers in northern Europe seem to use English to reach an international market,
 
 A ranked bar chart of the largest labels shows who publishes music and how concentrated the industry is. Columbia leads with 43,523 releases, well ahead of Polydor (27,482), EMI (23,734) and RCA (23,164). Most of the top 15 are American or British, and among the 5,000 largest labels, US labels account for 35% of releases and UK labels for 16.5%.
 
-A handful of historic labels, most of them now part of the three major groups, published a large share of catalogued music. The placeholder "[no label]" has 547,374 releases, more than ten times Columbia, which shows how much music is now self-released. I left it out of the chart because it isn't a real label.
+A handful of historic labels, most of them now part of the three major groups, published a large share of catalogued music. The placeholder "[no label]" has 547,374 releases, more than ten times Columbia, which shows how much music is now self-released. We left it out of the chart because it isn't a real label.
 
 #### G8. Correlations between artist variables
 
 ![G8 artist correlations](../output/figures/g8_artist_correlations.png)
 
-The brief asks for correlations between variables, so this matrix shows every pair of the seven numeric artist variables. I used Spearman's rank correlation because the counts are so skewed (section 6.1). Career length and number of release groups are the most strongly linked pair (0.89), followed by career length and albums (0.60). The number of genres is moderately linked to output (0.44). Rating is weakly negative with everything (about −0.2 to −0.3), and begin year is slightly negative with output (−0.27 with albums).
+The brief asks for correlations between variables, so this matrix shows every pair of the seven numeric artist variables. We used Spearman's rank correlation because the counts are so skewed (section 6.1). Career length and number of release groups are the most strongly linked pair (0.89), followed by career length and albums (0.60). The number of genres is moderately linked to output (0.44). Rating is weakly negative with everything (about −0.2 to −0.3), and begin year is slightly negative with output (−0.27 with albums).
 
 Artists who stay active longer release more, and those who release more end up tagged with more genres. Ratings don't reward prolific artists: well-known artists get more votes, and more votes pull the average below 100. Artists who started recently simply haven't had as much time to release.
 
@@ -259,7 +261,7 @@ Artists who stay active longer release more, and those who release more end up t
 
 ![G9 career length vs releases](../output/figures/g9_career_vs_releases.png)
 
-This is a closer look at the strongest pair in G8. A scatter plot of a million artists would just be an unreadable cloud, so I grouped artists by career length and plotted each group's median and middle half. The median number of releases rises steadily: 1 for a one-year career, 3 for 2–5 years, 6 for 11–20 years and 15 for over 40 years. The spread grows as well; for careers over 40 years the middle half runs from 6 to 38 releases.
+This is a closer look at the strongest pair in G8. A scatter plot of a million artists would just be an unreadable cloud, so we grouped artists by career length and plotted each group's median and middle half. The median number of releases rises steadily: 1 for a one-year career, 3 for 2–5 years, 6 for 11–20 years and 15 for over 40 years. The spread grows as well; for careers over 40 years the middle half runs from 6 to 38 releases.
 
 The relationship is strong and monotonic, as the Spearman value of 0.89 suggested, but a long career on its own doesn't guarantee a large output. It's also striking that 584,755 artists, more than half, have a career of only one year: most catalogued artists are one-off projects.
 
@@ -295,7 +297,7 @@ On the server side there is one `renderPlotly()` and one `renderTable()` per pag
 
 ### 7.3 Design
 
-The app has a dark navy navigation bar (`#0d1b2e`) with the Beyond the Beat logo, an off-white page background (`#f9f9f7`) and a single blue accent (`#2a78d6`), the same blue as in the static figures. The logo and the browser-tab icon are in `www/`. The overview opens with a full-width banner, "Nearly 150 years of recorded music, in numbers", and two buttons: **Start exploring** and **Find similar music**. I checked the layout at both desktop and mobile widths.
+The app has a dark navy navigation bar (`#0d1b2e`) with the Beyond the Beat logo, an off-white page background (`#f9f9f7`) and a single blue accent (`#2a78d6`), the same blue as in the static figures. The logo and the browser-tab icon are in `www/`. The overview opens with a full-width banner, "Nearly 150 years of recorded music, in numbers", and two buttons: **Start exploring** and **Find similar music**. We checked the layout at both desktop and mobile widths.
 
 To run it locally: `shiny::runApp("<project folder>")`, or `music-recommender/start.ps1 -WithOllama` to start the local language model as well.
 
@@ -389,7 +391,7 @@ A local Qwen3 4B model, run through Ollama, turns a request such as "Recommend s
 
 ## 9. Deployment (`deploy/`)
 
-The app is packaged with Docker so it can run on my home Linux server (64 GB of RAM, no GPU) and be reached over HTTPS on my own domain. I haven't tested this setup on the server yet. The step-by-step guide is in `deploy/README.md`.
+The app is packaged with Docker so it can run on a home Linux server (64 GB of RAM, no GPU) and be reached over HTTPS on a personal domain. We haven't tested this setup on the server yet. The step-by-step guide is in `deploy/README.md`.
 
 | File | Role |
 | --- | --- |
@@ -449,4 +451,4 @@ The results have some limitations:
 - MusicBrainz grows as volunteers add music, so recent years and some countries are better covered than others. Release counts measure what was catalogued, not what was actually published.
 - Artists inherit the genres of their albums, which can blur artists who work across several styles.
 - The recommender uses shared credits as a stand-in for "similar" because there is no listening data. The holdout AUC (0.783) measures how well it finds collaborators, not how much listeners would like the suggestions.
-- The Docker setup is validated but hasn't run on the server yet, and I haven't tested several users at once on the read-only database.
+- The Docker setup is validated but hasn't run on the server yet, and we haven't tested several users at once on the read-only database.

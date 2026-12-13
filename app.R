@@ -1,5 +1,6 @@
 # =============================================================================
 # app.R  -  Stage 7: web application (Shiny)
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # Interactive versions of the graphs from 05_explore.R. Every tab has controls
 # that change what is drawn, and every chart shows the exact values on hover.
@@ -281,7 +282,9 @@ overview <- nav_panel(
       p(class = "source-note",
         "Source: MusicBrainz database dump, 2026-11-14 (CC0). Loaded with DuckDB, cleaned and ",
         "summarised in R (scripts 01–05). Charts are interactive: hover for exact values ",
-        "and use the filters beside each chart.")))
+        "and use the filters beside each chart."),
+      p(class = "source-note",
+        "Group 13 · Luka, David, Andrada, Antal · Technical and Scientific Programming, Deusto")))
 
 recommender_ready <- file.exists(file.path(recommender_dir, "model", "artists.duckdb")) &&
   file.exists(Sys.getenv("MUSICBRAINZ_DB", unset = "data/musicbrainz.duckdb"))

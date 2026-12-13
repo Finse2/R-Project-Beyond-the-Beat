@@ -1,5 +1,6 @@
 # =============================================================================
 # 04_integrate_transform.R  -  Stages 4 and 5: integration and transformation
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # PART A  INTEGRATION: the cleaned tables are joined into analysis-ready tables
 #   A1 area_country    every area (city, region...) mapped to its country

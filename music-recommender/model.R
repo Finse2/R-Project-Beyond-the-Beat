@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 load_model <- function(path = "model") {
   artifact <- if (dir.exists(path) || !grepl("\\.duckdb$", path, ignore.case = TRUE)) {
     file.path(path, "artists.duckdb")

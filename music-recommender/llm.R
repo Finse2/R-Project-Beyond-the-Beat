@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 interpret_request <- function(prompt, model = "qwen3:4b",
                               endpoint = "http://127.0.0.1:11434") {
   if (!is.character(prompt) || length(prompt) != 1L || is.na(prompt) ||

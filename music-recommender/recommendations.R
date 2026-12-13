@@ -1,3 +1,5 @@
+# Group 13: Luka, David, Andrada, Antal
+
 value_text <- function(row, column) {
   value <- row[[column]]
   if (!length(value) || is.na(value[[1L]])) "" else trimws(as.character(value[[1L]]))

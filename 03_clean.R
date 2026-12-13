@@ -1,5 +1,6 @@
 # =============================================================================
 # 03_clean.R  -  Stage 3 (part 2): data cleaning
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # Applies the decisions that follow from 02_audit.R. The raw tables are never
 # changed: every cleaned table is written next to them with the suffix _clean,

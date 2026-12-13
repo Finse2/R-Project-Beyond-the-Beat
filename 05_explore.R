@@ -1,5 +1,6 @@
 # =============================================================================
 # 05_explore.R  -  Stage 6: data exploration
+# Group 13: Luka, David, Andrada, Antal
 # -----------------------------------------------------------------------------
 # Ten ggplot2 graphs, each with the numbers needed to interpret it printed in
 # the console, plus descriptive statistics and a correlation matrix.
